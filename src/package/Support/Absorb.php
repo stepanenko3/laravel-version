@@ -65,9 +65,17 @@ class Absorb
     }
 
     /**
+     * Fire absorbed event.
+     */
+    public function fireEvent(): void
+    {
+        event(Constants::EVENT_VERSION_ABSORBED);
+    }
+
+    /**
      * Absorb the version number from git.
      */
-    protected function absorbVersion()
+    protected function absorbVersion(): void
     {
         if (!$this->version->isVersionInAbsorbMode()) {
             return;
@@ -97,7 +105,7 @@ class Absorb
     /**
      * Absorb the commit from git.
      */
-    protected function absorbCommit()
+    protected function absorbCommit(): void
     {
         if (!$this->version->isBuildInAbsorbMode()) {
             return;
@@ -113,7 +121,7 @@ class Absorb
     /**
      * Absorb the commit from git.
      */
-    protected function absorbTimestamp()
+    protected function absorbTimestamp(): void
     {
         if (!$this->version->isTimestampInAbsorbMode()) {
             return;
@@ -126,13 +134,5 @@ class Absorb
         $config['current']['timestamp'] = $this->timestamp->explode($date);
 
         $this->config->update($config);
-    }
-
-    /**
-     * Fire absorbed event.
-     */
-    public function fireEvent()
-    {
-        event(Constants::EVENT_VERSION_ABSORBED);
     }
 }

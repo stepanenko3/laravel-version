@@ -2,6 +2,6 @@
 
 namespace Stepanenko3\Version\Package\Exceptions;
 
-class GitTagNotFound extends \Exception
-{
-}
+use Exception;
+
+class GitTagNotFound extends Exception {}

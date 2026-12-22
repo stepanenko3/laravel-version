@@ -10,8 +10,6 @@ class Increment
 
     /**
      * Cache constructor.
-     *
-     * @param Config $config
      */
     public function __construct(Config $config)
     {
@@ -21,8 +19,7 @@ class Increment
     /**
      * Get a properly formatted version.
      *
-     * @param \Closure $incrementer
-     * @param $returnKey
+     * @param mixed $returnKey
      *
      * @return string
      */
@@ -52,7 +49,7 @@ class Increment
             $config['current']['commit'] = $this->incrementHex($config['current']['commit'], $increment_by);
 
             return $config;
-        }, 'commit.number');
+        }, 'current.commit');
 
         event(Constants::EVENT_COMMIT_INCREMENTED);
 

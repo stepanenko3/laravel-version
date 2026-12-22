@@ -21,7 +21,7 @@ class Minor extends Base
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): void
     {
         if ($this->checkIfCanIncrement('current', 'version')) {
             $number = app('stepanenko3.version')->incrementMinor();

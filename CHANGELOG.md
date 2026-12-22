@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.0.0] - unreleased
+### Changed
+- Requires PHP 8.2+ and Laravel 12 or 13 (`pragmarx/yaml` 1.3.1+, `symfony/process` 7.2+ or 8).
+### Fixed
+- Without a published `config/version.yml` nothing was loaded (every format was empty); the package
+  defaults are used now, and changes are written to `config/version.yml` of the application (they would
+  have gone to the package's own stub in `vendor/`).
+- `loadConfig($path)` did not replace values that were already loaded.
+- `version:commit` printed an empty "New commit:" (wrong key).
+- `isInAbsorbMode()` ignored the timestamp absorb mode, so `version:absorb` refused to run when only the
+  timestamp was absorbed.
+- An `Increment` passed to `Version` was also used as its timestamp helper (TypeError).
+- PHP 8.4: implicitly nullable constructor parameters (deprecated).
+- `Support\Cache::flush()` used an undefined constant.
+- README: `version:refresh` does not exist (it would break `composer install` in `post-autoload-dump`).
+### Added
+- Tests (PHPUnit, Testbench, a real git repository) and CI.
+
 ## [1.0.1] - 2019-09-17
 ### Added
 - Fire events for some changes and updates. Please check the file `src/package/Support/Constants.php`

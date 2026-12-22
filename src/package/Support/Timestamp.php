@@ -10,8 +10,6 @@ class Timestamp
 
     /**
      * Cache constructor.
-     *
-     * @param Config $config
      */
     public function __construct(Config $config)
     {

@@ -11,7 +11,7 @@ class Cache
     /**
      * Cache constructor.
      *
-     * @param Config|null $config
+     * @param null|Config $config
      */
     public function __construct(Config $config)
     {
@@ -21,11 +21,11 @@ class Cache
     /**
      * Add something to the cache.
      *
-     * @param $key
-     * @param $value
      * @param int $minutes
+     * @param mixed $key
+     * @param mixed $value
      */
-    public function put($key, $value, $minutes = 10)
+    public function put($key, $value, $minutes = 10): void
     {
         IlluminateCache::put(
             $key,
@@ -37,7 +37,7 @@ class Cache
     /**
      * Retrieve something from cache.
      *
-     * @param $key
+     * @param mixed $key
      *
      * @return null|mixed
      */
@@ -51,21 +51,21 @@ class Cache
     /**
      * Make the cache key.
      *
-     * @param $string
+     * @param mixed $string
      *
      * @return string
      */
     public function key($string)
     {
-        return $this->config->get('cache.key').'-'.$string;
+        return $this->config->get('cache.key') . '-' . $string;
     }
 
     /**
      * Get the current object instance.
      */
-    public function flush()
+    public function flush(): void
     {
-        IlluminateCache::forget($this->key(Constants::BUILD_CACHE_KEY));
+        IlluminateCache::forget($this->key(Constants::COMMIT_CACHE_KEY));
 
         IlluminateCache::forget($this->key(Constants::VERSION_CACHE_KEY));
     }
