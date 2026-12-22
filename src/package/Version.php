@@ -15,22 +15,22 @@ use PragmaRX\Yaml\Package\Yaml;
 class Version
 {
     /**
-     * @var \PragmaRX\Yaml\Package\Yaml
+     * @var Yaml
      */
     protected $yaml;
 
     /**
-     * @var \Stepanenko3\Version\Package\Support\Config
+     * @var Config
      */
     protected $config;
 
     /**
-     * @var \Stepanenko3\Version\Package\Support\Git
+     * @var Git
      */
     protected $git;
 
     /**
-     * @var \Stepanenko3\Version\Package\Support\Increment
+     * @var Increment
      */
     protected $increment;
 
@@ -46,67 +46,16 @@ class Version
 
     /**
      * Version constructor.
-     *
-     * @param Config|null    $config
-     * @param Git|null       $git
-     * @param Increment|null $increment
-     * @param Yaml           $yaml
-     * @param Absorb|null    $absorb
      */
     public function __construct(
-        Config $config = null,
-        Git $git = null,
-        Increment $increment = null,
-        Yaml $yaml = null,
-        Absorb $absorb = null,
-        Timestamp $timestamp = null
+        ?Config $config = null,
+        ?Git $git = null,
+        ?Increment $increment = null,
+        ?Yaml $yaml = null,
+        ?Absorb $absorb = null,
+        ?Timestamp $timestamp = null
     ) {
         $this->instantiate($config, $git, $increment, $yaml, $absorb, $timestamp);
-    }
-
-    /**
-     * Dynamically call format types.
-     *
-     * @param $name
-     * @param array $arguments
-     *
-     * @throws MethodNotFound
-     *
-     * @return mixed
-     */
-    public function __call($name, array $arguments)
-    {
-        if (Str::startsWith($name, 'increment')) {
-            return $this->increment->$name(...$arguments);
-        }
-
-        if (Str::startsWith($name, 'timestamp')) {
-            return $this->timestamp->$name(...$arguments);
-        }
-
-        if (Str::startsWith($name, 'absorb')) {
-            return $this->absorb->$name(...$arguments);
-        }
-
-        if (!is_null($version = $this->format($name))) {
-            return $version;
-        }
-
-        throw new MethodNotFound(
-            "Method '{$name}' doesn't exists in this object."
-        );
-    }
-
-    /**
-     * Get a version.
-     *
-     * @param $type
-     *
-     * @return string
-     */
-    protected function getCurrent($type)
-    {
-        return $this->config->has("current.{$type}") ? ($this->config->get("current.{$type}") ?? '') : null;
     }
 
     /**
@@ -119,124 +68,6 @@ class Version
     public function getGit()
     {
         return $this->git;
-    }
-
-    /**
-     * Instantiate all dependencies.
-     *
-     * @param $config
-     * @param $git
-     * @param $increment
-     * @param $yaml
-     */
-    protected function instantiate(
-        $config,
-        $git,
-        $increment,
-        $yaml,
-        $absorb,
-        $timestamp
-    ) {
-        $yaml = $this->instantiateClass($yaml ?: app('pragmarx.yaml'), 'yaml');
-
-        $config = $this->instantiateClass($config, 'config', Config::class, [
-            $yaml,
-        ]);
-
-        $git = $this->instantiateClass($git, 'git', Git::class, [
-            $config,
-        ]);
-
-        $this->instantiateClass($increment, 'increment', Increment::class, [
-            $config,
-        ]);
-
-        $timestamp = $this->instantiateClass($increment, 'timestamp', Timestamp::class, [
-            $config,
-        ]);
-
-        $this->instantiateClass($absorb, 'absorb', Absorb::class, [
-            $config,
-            $git,
-            $timestamp,
-            $this,
-        ]);
-    }
-
-    /**
-     * Instantiate a class.
-     *
-     * @param $instance  object
-     * @param $property  string
-     * @param $class     string
-     *
-     * @return Yaml|object
-     */
-    protected function instantiateClass(
-        $instance,
-        $property,
-        $class = null,
-        $arguments = []
-    ) {
-        return $this->{$property} = is_null($instance)
-            ? ($instance = new $class(...$arguments))
-            : $instance;
-    }
-
-    /**
-     * Replace text variables with their values.
-     *
-     * @param $string
-     *
-     * @return mixed
-     */
-    protected function replaceVariables($string)
-    {
-        do {
-            $original = $string;
-
-            $string = $this->searchAndReplaceVariables($string);
-        } while ($original !== $string);
-
-        return $string;
-    }
-
-    /**
-     * Search and replace variables ({$var}) in a string.
-     *
-     * @param $string
-     *
-     * @return mixed
-     */
-    protected function searchAndReplaceVariables($string)
-    {
-        while (preg_match('/(\{\$(.*)\})/U', $string, $matches)) {
-            $old = $string;
-
-            if (!is_null($value = $this->getCurrent($matches[2]))) {
-                $string = str_replace($matches[0], $value, $string);
-            }
-
-            if ($format = $this->config->get('format.'.$matches[2])) {
-                $string = str_replace($matches[0], $format, $string);
-            }
-
-            if ($old !== $string) {
-                return $this->searchAndReplaceVariables($string);
-            }
-
-            break;
-        }
-
-        while (preg_match('/'.$this->config->get('format.regex.optional_bracket').'/', $string, $matches)) {
-            if (count($matches) > 2) {
-                $string = str_replace($matches[0], trim($matches['optional']) ? $matches['prefix'].$matches['spaces'].$matches['optional'] : '', $string);
-            } else {
-                break;
-            }
-        }
-
-        return $string;
     }
 
     /**
@@ -262,15 +93,15 @@ class Version
     /**
      * Get a properly formatted version.
      *
-     * @param $type
+     * @param null|mixed $type
      *
-     * @return mixed|null
+     * @return null|mixed
      */
     public function format($type = null)
     {
         $type = $type ?: Constants::DEFAULT_FORMAT;
 
-        if (!is_null($value = $this->config->get("format.{$type}"))) {
+        if (null !== ($value = $this->config->get("format.{$type}"))) {
             return $this->replaceVariables($value);
         }
     }
@@ -284,9 +115,9 @@ class Version
      */
     public function isInAbsorbMode()
     {
-        return $this->isVersionInAbsorbMode() ||
-            $this->isBuildInAbsorbMode() ||
-            $this->isVersionInAbsorbMode();
+        return $this->isVersionInAbsorbMode()
+            || $this->isBuildInAbsorbMode()
+            || $this->isTimestampInAbsorbMode();
     }
 
     /**
@@ -330,7 +161,7 @@ class Version
      *
      * @param string $configFileStub
      */
-    public function setConfigFileStub($configFileStub)
+    public function setConfigFileStub($configFileStub): void
     {
         $this->config->setConfigFileStub($configFileStub);
     }
@@ -338,12 +169,175 @@ class Version
     /**
      * Load package YAML configuration.
      *
-     * @param $path
+     * @param null|mixed $path
      *
      * @return \Illuminate\Support\Collection
      */
     public function loadConfig($path = null)
     {
         return $this->config->loadConfig($path);
+    }
+
+    /**
+     * Get a version.
+     *
+     * @param mixed $type
+     *
+     * @return string
+     */
+    protected function getCurrent($type)
+    {
+        return $this->config->has("current.{$type}") ? ($this->config->get("current.{$type}") ?? '') : null;
+    }
+
+    /**
+     * Instantiate all dependencies.
+     *
+     * @param mixed $absorb
+     * @param mixed $timestamp
+     * @param mixed $config
+     * @param mixed $git
+     * @param mixed $increment
+     * @param mixed $yaml
+     */
+    protected function instantiate(
+        $config,
+        $git,
+        $increment,
+        $yaml,
+        $absorb,
+        $timestamp
+    ): void {
+        $yaml = $this->instantiateClass($yaml ?: app('pragmarx.yaml'), 'yaml');
+
+        $config = $this->instantiateClass($config, 'config', Config::class, [
+            $yaml,
+        ]);
+
+        $git = $this->instantiateClass($git, 'git', Git::class, [
+            $config,
+        ]);
+
+        $this->instantiateClass($increment, 'increment', Increment::class, [
+            $config,
+        ]);
+
+        $timestamp = $this->instantiateClass($timestamp, 'timestamp', Timestamp::class, [
+            $config,
+        ]);
+
+        $this->instantiateClass($absorb, 'absorb', Absorb::class, [
+            $config,
+            $git,
+            $timestamp,
+            $this,
+        ]);
+    }
+
+    /**
+     * Instantiate a class.
+     *
+     * @param $instance object
+     * @param $property string
+     * @param $class string
+     * @param mixed $arguments
+     *
+     * @return object|Yaml
+     */
+    protected function instantiateClass(
+        $instance,
+        $property,
+        $class = null,
+        $arguments = []
+    ) {
+        return $this->{$property} = null === $instance
+            ? ($instance = new $class(...$arguments))
+            : $instance;
+    }
+
+    /**
+     * Replace text variables with their values.
+     *
+     * @param mixed $string
+     *
+     * @return mixed
+     */
+    protected function replaceVariables($string)
+    {
+        do {
+            $original = $string;
+
+            $string = $this->searchAndReplaceVariables($string);
+        } while ($original !== $string);
+
+        return $string;
+    }
+
+    /**
+     * Search and replace variables ({$var}) in a string.
+     *
+     * @param mixed $string
+     *
+     * @return mixed
+     */
+    protected function searchAndReplaceVariables($string)
+    {
+        while (preg_match('/(\{\$(.*)\})/U', $string, $matches)) {
+            $old = $string;
+
+            if (null !== ($value = $this->getCurrent($matches[2]))) {
+                $string = str_replace($matches[0], $value, $string);
+            }
+
+            if ($format = $this->config->get('format.' . $matches[2])) {
+                $string = str_replace($matches[0], $format, $string);
+            }
+
+            if ($old !== $string) {
+                return $this->searchAndReplaceVariables($string);
+            }
+
+            break;
+        }
+
+        while (preg_match('/' . $this->config->get('format.regex.optional_bracket') . '/', $string, $matches)) {
+            if (count($matches) > 2) {
+                $string = str_replace($matches[0], trim($matches['optional']) ? $matches['prefix'] . $matches['spaces'] . $matches['optional'] : '', $string);
+            } else {
+                break;
+            }
+        }
+
+        return $string;
+    }
+
+    /**
+     * Dynamically call format types.
+     *
+     * @param mixed $name
+     *
+     * @throws MethodNotFound
+     *
+     * @return mixed
+     */
+    public function __call($name, array $arguments)
+    {
+        if (Str::startsWith($name, 'increment')) {
+            return $this->increment->{$name}(...$arguments);
+        }
+
+        if (Str::startsWith($name, 'timestamp')) {
+            return $this->timestamp->{$name}(...$arguments);
+        }
+
+        if (Str::startsWith($name, 'absorb')) {
+            return $this->absorb->{$name}(...$arguments);
+        }
+
+        if (null !== ($version = $this->format($name))) {
+            return $version;
+        }
+
+        throw new MethodNotFound("Method '{$name}' doesn't exists in this object.");
     }
 }

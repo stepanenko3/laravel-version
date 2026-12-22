@@ -58,11 +58,23 @@ class ServiceProvider extends IlluminateServiceProvider
     /**
      * Boot Service Provider.
      */
-    public function boot()
+    public function boot(): void
     {
         $this->publishConfiguration();
 
         $this->registerBlade();
+    }
+
+    /**
+     * Register the service provider.
+     */
+    public function register(): void
+    {
+        $this->registerService();
+
+        $this->loadConfig();
+
+        $this->registerCommands();
     }
 
     /**
@@ -82,16 +94,18 @@ class ServiceProvider extends IlluminateServiceProvider
      */
     protected function getConfigFileStub()
     {
-        return __DIR__.'/../config/version.yml';
+        return __DIR__ . '/../config/version.yml';
     }
 
     /**
      * Load config.
      */
-    protected function loadConfig()
+    protected function loadConfig(): void
     {
         $this->config = new Config(new Yaml());
 
+        // Without a published config/version.yml the package defaults are used.
+        $this->config->setConfigFileStub($this->getConfigFileStub());
         $this->config->setConfigFile($this->getConfigFile());
 
         $this->config->loadConfig();
@@ -100,7 +114,7 @@ class ServiceProvider extends IlluminateServiceProvider
     /**
      * Configure config path.
      */
-    protected function publishConfiguration()
+    protected function publishConfiguration(): void
     {
         $this->publishes([
             $this->getConfigFileStub() => $this->getConfigFile(),
@@ -108,43 +122,25 @@ class ServiceProvider extends IlluminateServiceProvider
     }
 
     /**
-     * Register the service provider.
-     *
-     * @return void
-     */
-    public function register()
-    {
-        $this->registerService();
-
-        $this->loadConfig();
-
-        $this->registerCommands();
-    }
-
-    /**
      * Register Blade directives.
      */
-    protected function registerBlade()
+    protected function registerBlade(): void
     {
         Blade::directive(
             $this->config->get('blade-directive', 'version'),
-            function ($format = Constants::DEFAULT_FORMAT) {
-                return "<?php echo app('stepanenko3.version')->format($format); ?>";
-            }
+            fn ($format = Constants::DEFAULT_FORMAT) => "<?php echo app('stepanenko3.version')->format({$format}); ?>"
         );
     }
 
     /**
      * Register command.
      *
-     * @param $name
      * @param $commandClass string
+     * @param mixed $name
      */
-    protected function registerCommand($name, $commandClass)
+    protected function registerCommand($name, $commandClass): void
     {
-        $this->app->singleton($name, function () use ($commandClass) {
-            return new $commandClass();
-        });
+        $this->app->singleton($name, fn () => new $commandClass());
 
         $this->commands($name);
     }
@@ -152,9 +148,9 @@ class ServiceProvider extends IlluminateServiceProvider
     /**
      * Register Artisan commands.
      */
-    protected function registerCommands()
+    protected function registerCommands(): void
     {
-        collect($this->commandList)->each(function ($commandClass, $key) {
+        collect($this->commandList)->each(function ($commandClass, $key): void {
             $this->registerCommand($key, $commandClass);
         });
     }
@@ -162,7 +158,7 @@ class ServiceProvider extends IlluminateServiceProvider
     /**
      * Register service service.
      */
-    protected function registerService()
+    protected function registerService(): void
     {
         $this->app->singleton('stepanenko3.version', function () {
             $version = new Version($this->config);

@@ -21,7 +21,7 @@ class Absorb extends Base
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): void
     {
         if (!$this->isInAbsorbMode()) {
             $this->error('Not in absorb mode, please edit your config file.');
@@ -44,9 +44,6 @@ class Absorb extends Base
         $this->displayAppVersion();
     }
 
-    /**
-     * @return bool
-     */
     protected function isInAbsorbMode(): bool
     {
         return app('stepanenko3.version')->isInAbsorbMode();

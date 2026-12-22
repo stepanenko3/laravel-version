@@ -2,6 +2,6 @@
 
 namespace Stepanenko3\Version\Package\Exceptions;
 
-class MethodNotFound extends \Exception
-{
-}
+use Exception;
+
+class MethodNotFound extends Exception {}

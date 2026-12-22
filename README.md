@@ -10,7 +10,7 @@
 
 ## Description
 
-This package is a Laravel (5.5+) utility which helps you keep and manage your application version, increment version numbers (major, minor, patch, commit), and can also use your last commit hash.
+This package is a Laravel (12 and 13) utility which helps you keep and manage your application version, increment version numbers (major, minor, patch, commit), and can also use your last commit hash.
 
 #### The end results of this package are:
 
@@ -431,7 +431,8 @@ Via Composer
 $ composer require stepanenko3/laravel-version
 ```
 
-Then publish the configuration file you'll have to:
+Publish the configuration file to change it (without it, the package defaults are used and the first
+increment or absorb writes `config/version.yml`):
 
 ``` bash
 $ php artisan vendor:publish --provider="Stepanenko3\Version\Package\ServiceProvider"
@@ -443,21 +444,22 @@ And you should be good to use it in your views:
 @version
 ```
 
-As git versions are cached, you can tell composer to refresh your version numbers every time an update or install occur, by adding the refresh command to `post-autoload-dump`:  
+In absorb mode you can take the version from git every time composer installs or updates, by adding the
+absorb command to `post-autoload-dump` (there is no `version:refresh` command in this package):
 
 ``` json
 "post-autoload-dump": [
     ...
-    "@php artisan version:refresh"
+    "@php artisan version:absorb --ignore-errors"
 ]
 ```
 
-[Optional] You may also can automated this process by set inside your `.git/hooks/post-commit`. It will automatic run the command once you have make a commit.
+[Optional] Or after every commit, in `.git/hooks/post-commit`:
 
 ``` bash
 #!/bin/sh
 
-php artisan version:refresh
+php artisan version:absorb
 ```
 
 If you are using Git commits on your commit numbers, you may have to add the git repository to your .env file
@@ -468,10 +470,10 @@ VERSION_GIT_REMOTE_REPOSITORY=https://github.com/antonioribeiro/version.git
 
 **If you are using `git-local` make sure the current folder is a git repository**
 
-## Minimum requirements
+## Requirements
 
-- Laravel 5.5
-- PHP 7.0
+- PHP 8.2+
+- Laravel 12 or 13
 
 ## Testing
 

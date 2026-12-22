@@ -21,7 +21,7 @@ class Commit extends Base
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): void
     {
         if ($this->checkIfCanIncrement('current', 'build')) {
             $commit = app('stepanenko3.version')->incrementCommit(

@@ -12,10 +12,10 @@ class Base extends Command
      *
      * @param string $format
      */
-    public function displayAppVersion($format = 'full')
+    public function displayAppVersion($format = 'full'): void
     {
         $this->info(
-            config('app.name').' '.app('stepanenko3.version')->format($format)
+            config('app.name') . ' ' . app('stepanenko3.version')->format($format)
         );
     }
 
@@ -23,6 +23,7 @@ class Base extends Command
      * Display the current app version.
      *
      * @param string $type
+     * @param mixed $section
      *
      * @return bool
      */
@@ -30,7 +31,7 @@ class Base extends Command
     {
         $method = sprintf('is%sInAbsorbMode', $section = Str::studly($section));
 
-        if (app('stepanenko3.version')->$method($type)) {
+        if (app('stepanenko3.version')->{$method}($type)) {
             $this->error(
                 "{$section} is in git absorb mode, cannot be incremented"
             );

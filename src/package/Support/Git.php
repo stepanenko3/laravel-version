@@ -13,22 +13,17 @@ class Git
     /**
      * Git constructor.
      *
-     * @param Config|null $config
+     * @param null|Config $config
      */
     public function __construct(Config $config)
     {
         $this->config = $config;
     }
 
-    private function cleanOutput($getOutput)
-    {
-        return trim(str_replace("\n", '', $getOutput));
-    }
-
     /**
      * Break and extract version from string.
      *
-     * @param $string
+     * @param mixed $string
      *
      * @throws GitTagNotFound
      *
@@ -50,14 +45,6 @@ class Git
     }
 
     /**
-     * @return \Illuminate\Config\Repository|mixed
-     */
-    private function getCommitLength()
-    {
-        return $this->config->get('commit.length', 6);
-    }
-
-    /**
      * Get the commit git repository url.
      *
      * @return string
@@ -70,21 +57,21 @@ class Git
     /**
      * Make a git version command.
      *
-     * @param string|null $from
+     * @param null|string $from
      *
      * @return string
      */
     public function makeGitVersionRetrieverCommand($from = null)
     {
         return $this->searchAndReplaceRepository(
-            $this->config->get('git.version.'.$this->getFrom($from))
+            $this->config->get('git.version.' . $this->getFrom($from))
         );
     }
 
     /**
      * Get the current git commit number, to be used as commit number.
      *
-     * @param string|null $from
+     * @param null|string $from
      *
      * @return string
      */
@@ -99,7 +86,7 @@ class Git
     /**
      * Get the current git date and time.
      *
-     * @param string|null $from
+     * @param null|string $from
      *
      * @return string
      */
@@ -113,13 +100,13 @@ class Git
     /**
      * Get the git hash retriever command.
      *
-     * @param string|null $from
+     * @param null|string $from
      *
      * @return \Illuminate\Config\Repository|mixed
      */
     public function getGitCommitRetrieverCommand($from = null)
     {
-        return $this->config->get('git.commit.'.$this->getFrom($from));
+        return $this->config->get('git.commit.' . $this->getFrom($from));
     }
 
     public function getFrom($from = null)
@@ -130,27 +117,13 @@ class Git
     /**
      * Get the git date retriever command.
      *
-     * @param string|null $from
+     * @param null|string $from
      *
      * @return \Illuminate\Config\Repository|mixed
      */
     public function getGitTimestampRetrieverCommand($from = null)
     {
-        return $this->config->get('git.date.'.$this->getFrom($from));
-    }
-
-    /**
-     * Execute a shell command to retrieve git values.
-     *
-     * @param $command
-     * @param $keySuffix
-     * @param int $length
-     *
-     * @return bool|mixed|null|string
-     */
-    protected function getFromGit($command, $length = 256)
-    {
-        return substr($this->shell($command), 0, $length);
+        return $this->config->get('git.date.' . $this->getFrom($from));
     }
 
     /**
@@ -158,23 +131,13 @@ class Git
      *
      * @param null $from
      *
-     * @return bool|mixed|null|string
+     * @return null|bool|mixed|string
      */
     public function getVersion($from = null)
     {
         return $this->getFromGit(
             $this->makeGitVersionRetrieverCommand($from)
         );
-    }
-
-    /**
-     * @param $matches
-     *
-     * @return null
-     */
-    private function getMatchedVersionItem($matches, $index)
-    {
-        return isset($matches[$index][0]) ? $matches[$index][0] : null;
     }
 
     /**
@@ -191,7 +154,7 @@ class Git
     /**
      * Make the git hash retriever command.
      *
-     * @param string|null $from
+     * @param null|string $from
      *
      * @return mixed
      */
@@ -205,7 +168,7 @@ class Git
     /**
      * Make the git date retriever command.
      *
-     * @param string|null $from
+     * @param null|string $from
      *
      * @return mixed
      */
@@ -219,7 +182,7 @@ class Git
     /**
      * Get git repository.
      *
-     * @param $string
+     * @param mixed $string
      *
      * @return mixed
      */
@@ -229,9 +192,33 @@ class Git
     }
 
     /**
+     * Get the current git root path.
+     *
+     * @return string
+     */
+    public function getBasePath()
+    {
+        return base_path();
+    }
+
+    /**
+     * Execute a shell command to retrieve git values.
+     *
+     * @param $keySuffix
+     * @param int $length
+     * @param mixed $command
+     *
+     * @return null|bool|mixed|string
+     */
+    protected function getFromGit($command, $length = 256)
+    {
+        return substr($this->shell($command), 0, $length);
+    }
+
+    /**
      * Execute an shell command.
      *
-     * @param $command
+     * @param mixed $command
      *
      * @throws Exception
      *
@@ -250,13 +237,25 @@ class Git
         return $this->cleanOutput($process->getOutput());
     }
 
-    /**
-     * Get the current git root path.
-     *
-     * @return string
-     */
-    public function getBasePath()
+    private function cleanOutput($getOutput)
     {
-        return base_path();
+        return trim(str_replace("\n", '', $getOutput));
+    }
+
+    /**
+     * @return \Illuminate\Config\Repository|mixed
+     */
+    private function getCommitLength()
+    {
+        return $this->config->get('commit.length', 6);
+    }
+
+    /**
+     * @param mixed $index
+     * @param mixed $matches
+     */
+    private function getMatchedVersionItem($matches, $index)
+    {
+        return $matches[$index][0] ?? null;
     }
 }

@@ -21,14 +21,14 @@ class Show extends Base
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): void
     {
         $format = $this->option('format') ?: 'full';
 
         $appName = $this->option('suppress-app-name')
             ? ''
-            : config('app.name').' ';
+            : config('app.name') . ' ';
 
-        $this->info($appName.app('stepanenko3.version')->format($format));
+        $this->info($appName . app('stepanenko3.version')->format($format));
     }
 }
